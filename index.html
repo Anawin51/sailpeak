@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ร้านเนื้อวัวพรีเมียม (POS)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="icon">🥩</div>
+      <div class="text">
+        ร้านเนื้อวัวพรีเมียม
+        <br><span class="sub">Premium Beef POS</span>
+      </div>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">เมนูหลัก</div>
+      <div class="nav-item active" onclick="navigateTo('pos')"><span class="ni">🛒</span> ขายสินค้า</div>
+      <div class="nav-item" onclick="navigateTo('dashboard')"><span class="ni">📊</span> แดชบอร์ด</div>
+      <div class="nav-item" onclick="navigateTo('inventory')"><span class="ni">📦</span> คลังสินค้า</div>
+      <div class="nav-item" onclick="navigateTo('promotions')"><span class="ni">🎁</span> โปรโมชั่น</div>
+      <div class="nav-item" onclick="navigateTo('report')"><span class="ni">📋</span> รายงาน</div>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-label">ระบบ</div>
+      <div class="nav-item" onclick="navigateTo('members')"><span class="ni">👥</span> สมาชิก</div>
+      <div class="nav-item" onclick="navigateTo('crm')"><span class="ni">🤝</span> CRM</div>
+      <div class="nav-item" onclick="navigateTo('payroll')"><span class="ni">💰</span> เงินเดือน</div>
+      <div class="nav-item" onclick="navigateTo('settings')"><span class="ni">⚙️</span> ตั้งค่า</div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="avatar">A</div>
+      <div class="user-info">
+        <div class="name">พนักงานขาย A</div>
+        <div class="role">เจ้าหน้าที่ขาย</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-logo">
+        <div class="dot"></div>
+        ร้านเนื้อวัวพรีเมียม (POS)
+      </div>
+
+      <div class="search-box">
+        <span class="si">🔍</span>
+        <input type="text" id="searchInput" placeholder="ค้นหาสินค้า..." oninput="filterProducts()">
+      </div>
+
+      <nav class="topbar-nav" id="topbarNav">
+        <a class="active" onclick="navigateTo('pos')">หน้าขาย</a>
+        <a onclick="navigateTo('report')">ประวัติการขาย</a>
+        <a onclick="navigateTo('inventory')">สต็อกสินค้า</a>
+      </nav>
+
+      <div class="spacer"></div>
+      <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content" id="mainContent">
+
+      <!-- ===== PAGE: หน้าขาย ===== -->
+      <div class="page" id="page-pos">
+
+        <!-- PRODUCT AREA -->
+        <div class="products-area">
+          <div class="section-title">
+            รายการเนื้อวัวพรีเมียม
+            <span class="badge">พรีเมียม</span>
+          </div>
+
+          <div class="cat-bar">
+            <button class="cat-btn active" onclick="filterCat(this, 'all')">ทั้งหมด</button>
+            <button class="cat-btn" onclick="filterCat(this, 'premium')">เนื้อพรีเมียม</button>
+            <button class="cat-btn" onclick="filterCat(this, 'standard')">เนื้อสแตนดาร์ด</button>
+            <button class="cat-btn" onclick="filterCat(this, 'other')">อื่นๆ</button>
+          </div>
+
+          <div class="products-grid" id="productGrid"></div>
+        </div>
+
+        <!-- CART PANEL -->
+        <div class="cart-panel">
+          <div class="cart-header">
+            <div class="cart-title">🛒 ตะกร้าสินค้า <span class="cart-count" id="cartCount">0</span></div>
+            <span style="font-size:12px;color:var(--gray-500);">รายการ</span>
+          </div>
+
+          <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+              <div class="ec-icon">🛒</div>
+              <div class="ec-text">ยังไม่มีสินค้าในตะกร้า</div>
+            </div>
+          </div>
+
+          <div class="cart-summary" id="cartSummary" style="display:none">
+            <div class="summary-row">
+              <span class="label">ยอดรวมก่อนลด</span>
+              <span class="val" id="sumSubtotal">฿0.00</span>
+            </div>
+            <div class="summary-row discount">
+              <span class="label">ส่วนลด 10% (โปรโมชั่น)</span>
+              <span class="val" id="sumDiscount">-฿0.00</span>
+            </div>
+            <div class="summary-row tax">
+              <span class="label">ภาษี 7% (รวมแล้ว)</span>
+              <span class="val" id="sumTax">฿0.00</span>
+            </div>
+            <div class="summary-total">
+              <span class="tl">ยอดสุทธิ</span>
+              <span class="tv" id="sumTotal">฿0.00</span>
+            </div>
+            <div class="cart-actions">
+              <button class="cart-action-btn" onclick="clearCart()">🗑️ ล้างตะกร้า</button>
+              <button class="cart-action-btn" onclick="alert('บันทึกร่าง')">💾 บันทึกร่าง</button>
+            </div>
+            <button class="btn-checkout" onclick="openPayModal()">💳 ชำระเงิน</button>
+          </div>
+        </div>
+
+      </div><!-- end page-pos -->
+
+
+      <!-- ===== PAGE: แดชบอร์ด ===== -->
+      <div class="page fullscreen" id="page-dashboard" style="display:none">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="mini-topbar">
+          <div class="mini-topbar-logo"><div class="dot"></div>ร้านเนื้อวัวพรีเมียม (POS)</div>
+          <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+        </div>
+        <div class="inner-page">
+
+          <!-- HEADER -->
+          <div class="db-header">
+            <div>
+              <div class="page-title">Dashboard</div>
+              <div class="page-subtitle">ภาพรวมธุรกิจ 4 เดือน · ธ.ค. 2568 – มี.ค. 2569 (เดือนที่ 1–4)</div>
+            </div>
+            <div class="db-avatar">A</div>
+          </div>
+
+          <!-- KPI CARDS — ยอดสะสม 4 เดือน -->
+          <div class="db-kpi-grid">
+            <div class="db-kpi-card">
+              <div class="db-kpi-top">
+                <span class="db-kpi-label">รายรับสะสม (4 เดือน)</span>
+                <span class="db-kpi-icon" style="background:#e8f5e9;">📈</span>
+              </div>
+              <div class="db-kpi-value green">฿3,820,000</div>
+              <div class="db-kpi-sub up">↑ โตขึ้นทุกเดือนต่อเนื่อง</div>
+            </div>
+            <div class="db-kpi-card">
+              <div class="db-kpi-top">
+                <span class="db-kpi-label">รายจ่ายสะสม (4 เดือน)</span>
+                <span class="db-kpi-icon" style="background:#fce4ec;">📉</span>
+              </div>
+              <div class="db-kpi-value red">฿3,592,000</div>
+              <div class="db-kpi-sub">94.0% ของรายรับ</div>
+            </div>
+            <div class="db-kpi-card">
+              <div class="db-kpi-top">
+                <span class="db-kpi-label">กำไรสุทธิสะสม</span>
+                <span class="db-kpi-icon" style="background:#fff8e1;">💰</span>
+              </div>
+              <div class="db-kpi-value orange">฿228,000</div>
+              <div class="db-kpi-sub up">↑ กำไรโตขึ้นทุกเดือน</div>
+            </div>
+            <div class="db-kpi-card">
+              <div class="db-kpi-top">
+                <span class="db-kpi-label">พนักงานทั้งหมด</span>
+                <span class="db-kpi-icon" style="background:#e3f2fd;">👥</span>
+              </div>
+              <div class="db-kpi-value blue">15 คน</div>
+              <div class="db-kpi-sub">ปฏิบัติงานเต็มทีม</div>
+            </div>
+          </div>
+
+          <!-- CHART + ต้นทุนรายละเอียด -->
+          <div class="db-mid-row">
+
+            <!-- กราฟยอดขายรายเดือน -->
+            <div class="db-card db-card-wide">
+              <div class="db-card-title">☑ ยอดขายรายเดือน (บาท) · ธ.ค. 2568 – มี.ค. 2569</div>
+              <div class="db-mono-chart">
+                <!-- เดือน 1: ธ.ค. 2568 — เพิ่งเปิด ยอดต่ำ -->
+                <div class="db-mono-col"><div class="db-mono-val">198k</div><div class="db-mono-bar" style="height:17%"></div><div class="db-mono-label">ธ.ค. ว.1</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">265k</div><div class="db-mono-bar" style="height:22%"></div><div class="db-mono-label">ธ.ค. ว.2</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">284k</div><div class="db-mono-bar" style="height:24%"></div><div class="db-mono-label">ธ.ค. ว.3</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">303k</div><div class="db-mono-bar" style="height:26%"></div><div class="db-mono-label">ธ.ค. ว.4</div></div>
+                <!-- เดือน 2: ม.ค. 2569 — เริ่มเติบโต -->
+                <div class="db-mono-col"><div class="db-mono-val">245k</div><div class="db-mono-bar" style="height:21%"></div><div class="db-mono-label">ม.ค. ว.1</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">298k</div><div class="db-mono-bar" style="height:25%"></div><div class="db-mono-label">ม.ค. ว.2</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">332k</div><div class="db-mono-bar" style="height:28%"></div><div class="db-mono-label">ม.ค. ว.3</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">365k</div><div class="db-mono-bar" style="height:31%"></div><div class="db-mono-label">ม.ค. ว.4</div></div>
+                <!-- เดือน 3: ก.พ. 2569 — เติบโตชัดเจน -->
+                <div class="db-mono-col"><div class="db-mono-val">298k</div><div class="db-mono-bar" style="height:25%"></div><div class="db-mono-label">ก.พ. ว.1</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">356k</div><div class="db-mono-bar" style="height:30%"></div><div class="db-mono-label">ก.พ. ว.2</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">402k</div><div class="db-mono-bar" style="height:34%"></div><div class="db-mono-label">ก.พ. ว.3</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">444k</div><div class="db-mono-bar" style="height:38%"></div><div class="db-mono-label">ก.พ. ว.4</div></div>
+                <!-- เดือน 4: มี.ค. 2569 — เต็มเดือน ยอดดี -->
+                <div class="db-mono-col"><div class="db-mono-val">390k</div><div class="db-mono-bar" style="height:33%"></div><div class="db-mono-label">มี.ค. ว.1</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">465k</div><div class="db-mono-bar" style="height:39%"></div><div class="db-mono-label">มี.ค. ว.2</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">532k</div><div class="db-mono-bar" style="height:45%"></div><div class="db-mono-label">มี.ค. ว.3</div></div>
+                <div class="db-mono-col"><div class="db-mono-val">613k</div><div class="db-mono-bar db-mono-bar-peak" style="height:52%"></div><div class="db-mono-label">มี.ค. ว.4</div></div>
+              </div>
+              <!-- mini legend สรุปรายเดือน -->
+              <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:4px 10px;background:#f5f5f5;border-radius:20px;">
+                  <span style="color:#9e9e9e;">📅 ธ.ค. 68</span>
+                  <strong>฿760,000</strong>
+                  <span style="color:#9e9e9e;font-size:10px;">เพิ่งเปิด</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:4px 10px;background:#e8f5e9;border-radius:20px;">
+                  <span style="color:#2e7d32;">📅 ม.ค. 69</span>
+                  <strong>฿820,000</strong>
+                  <span style="color:#2e7d32;font-size:10px;">+7.9%</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:4px 10px;background:#e8f5e9;border-radius:20px;">
+                  <span style="color:#2e7d32;">📅 ก.พ. 69</span>
+                  <strong>฿1,000,000</strong>
+                  <span style="color:#2e7d32;font-size:10px;">+22%</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:4px 10px;background:#e8f5e9;border-radius:20px;">
+                  <span style="color:#1b5e20;">📅 มี.ค. 69</span>
+                  <strong style="color:#1b5e20;">฿1,200,000</strong>
+                  <span style="color:#1b5e20;font-size:10px;">+20%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- สรุปการเงินเดือนนี้ -->
+            <div class="db-card">
+              <div class="db-card-title">สรุปการเงิน เดือนที่ 4 (มี.ค. 2569)</div>
+
+              <!-- รายรับ -->
+              <div class="fin-section-label income-label">📥 รายรับ</div>
+              <div class="fin-row">
+                <span class="fin-name">ขายปลีกหน้าร้าน</span>
+                <span class="fin-val income">+฿600,000</span>
+              </div>
+              <div class="fin-row">
+                <span class="fin-name">ขายส่ง / ร้านอาหาร</span>
+                <span class="fin-val income">+฿500,000</span>
+              </div>
+              <div class="fin-row">
+                <span class="fin-name">ขายออนไลน์</span>
+                <span class="fin-val income">+฿100,000</span>
+              </div>
+              <div class="fin-subtotal income-total">
+                <span>รายรับรวม</span><span>฿1,200,000</span>
+              </div>
+
+              <!-- รายจ่าย -->
+              <div class="fin-section-label expense-label" style="margin-top:12px;">📤 รายจ่าย</div>
+              <div class="fin-row">
+                <span class="fin-name">🥩 ค่าวัตถุดิบ (เนื้อโค)</span>
+                <span class="fin-val expense">-฿650,000</span>
+              </div>
+              <div class="fin-row">
+                <span class="fin-name">👥 ค่าแรงพนักงาน 15 คน</span>
+                <span class="fin-val expense">-฿250,000</span>
+              </div>
+              <div class="fin-row">
+                <span class="fin-name">🏠 ค่าเช่าพื้นที่+คลัง</span>
+                <span class="fin-val expense">-฿90,000</span>
+              </div>
+              <div class="fin-row">
+                <span class="fin-name">📦 บรรจุภัณฑ์+ขนส่ง</span>
+                <span class="fin-val expense">-฿60,000</span>
+              </div>
+              <div class="fin-row">
+                <span class="fin-name">💡 น้ำ / ไฟ / สาธารณูปโภค</span>
+                <span class="fin-val expense">-฿45,000</span>
+              </div>
+              <div class="fin-row">
+                <span class="fin-name">💻 บริหาร + ระบบ IT</span>
+                <span class="fin-val expense">-฿35,000</span>
+              </div>
+              <div class="fin-subtotal expense-total">
+                <span>รายจ่ายรวม</span><span>฿1,130,000</span>
+              </div>
+
+              <!-- กำไร -->
+              <div class="fin-profit">
+                <span>💰 กำไรสุทธิ</span>
+                <span>฿70,000</span>
+              </div>
+              <div style="font-size:11px;color:var(--gray-400);text-align:right;margin-top:4px;">อัตรากำไร 5.8% · ดีขึ้นจากเดือนแรก (1.9%)</div>
+            </div>
+          </div>
+
+          <!-- BOTTOM ROW -->
+          <div class="db-bot-row">
+
+            <!-- สินค้าขายดี -->
+            <div class="db-card">
+              <div class="db-card-title">สินค้าขายดีสะสม (4 เดือน)</div>
+              <div class="db-top-list">
+                <div class="db-top-item">
+                  <span class="db-top-no r1">1</span>
+                  <span class="db-top-name">สันนอก · 1,620 กก.</span>
+                  <span class="db-top-price" style="color:var(--red)">฿320/กก.</span>
+                </div>
+                <div class="db-top-item">
+                  <span class="db-top-no r2">2</span>
+                  <span class="db-top-name">สันใน · 1,248 กก.</span>
+                  <span class="db-top-price" style="color:var(--red)">฿480/กก.</span>
+                </div>
+                <div class="db-top-item">
+                  <span class="db-top-no r3">3</span>
+                  <span class="db-top-name">น่องโค · 1,160 กก.</span>
+                  <span class="db-top-price" style="color:var(--red)">฿160/กก.</span>
+                </div>
+                <div class="db-top-item">
+                  <span class="db-top-no">4</span>
+                  <span class="db-top-name">เนื้อบด · 980 กก.</span>
+                  <span class="db-top-price" style="color:var(--red)">฿200/กก.</span>
+                </div>
+                <div class="db-top-item">
+                  <span class="db-top-no">5</span>
+                  <span class="db-top-name">ริบอาย · 744 กก.</span>
+                  <span class="db-top-price" style="color:var(--red)">฿650/กก.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- พนักงานตามฝ่าย (ตาม PDF) -->
+            <div class="db-card">
+              <div class="db-card-title">พนักงานตามฝ่าย</div>
+              <div class="db-staff-list">
+                <div class="db-staff-item">
+                  <span class="db-staff-dot" style="background:#ef5350;"></span>
+                  <span class="db-staff-role">ผู้จัดการบริษัท</span>
+                  <span class="db-staff-count">1 คน</span>
+                </div>
+                <div class="db-staff-item">
+                  <span class="db-staff-dot" style="background:#ab47bc;"></span>
+                  <span class="db-staff-role">จัดซื้อและควบคุมคุณภาพ</span>
+                  <span class="db-staff-count">2 คน</span>
+                </div>
+                <div class="db-staff-item">
+                  <span class="db-staff-dot" style="background:#26a69a;"></span>
+                  <span class="db-staff-role">ตัดแต่งและเตรียมสินค้า</span>
+                  <span class="db-staff-count">4 คน</span>
+                </div>
+                <div class="db-staff-item">
+                  <span class="db-staff-dot" style="background:#42a5f5;"></span>
+                  <span class="db-staff-role">ขายหน้าร้าน</span>
+                  <span class="db-staff-count">3 คน</span>
+                </div>
+                <div class="db-staff-item">
+                  <span class="db-staff-dot" style="background:#66bb6a;"></span>
+                  <span class="db-staff-role">คลังสินค้าและขนส่ง</span>
+                  <span class="db-staff-count">2 คน</span>
+                </div>
+                <div class="db-staff-item">
+                  <span class="db-staff-dot" style="background:#ffa726;"></span>
+                  <span class="db-staff-role">ธุรการและบัญชี</span>
+                  <span class="db-staff-count">3 คน</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- โปรโมชั่น (มี 1 รายการตามที่กำหนดในระบบ) -->
+            <div class="db-card">
+              <div class="db-card-title">โปรโมชั่นที่ใช้งานอยู่</div>
+              <div class="db-promo-list">
+                <div class="db-promo-item">
+                  <span class="db-promo-pct" style="background:#fce4ec;color:#c62828;">-10%</span>
+                  <div class="db-promo-info">
+                    <div class="db-promo-name">ลด 10% เนื้อพรีเมียม</div>
+                    <div class="db-promo-date">สันใน, สันนอก, ริบอาย</div>
+                    <div class="db-promo-date">หมดอายุ 31/03/2569</div>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--gray-100);">
+                <div style="font-size:12px;color:var(--gray-400);margin-bottom:8px;">ช่องทางการขาย</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:11px;padding:4px 10px;background:#e8f5e9;color:#2e7d32;border-radius:20px;font-weight:600;">🏪 หน้าร้าน</span>
+                  <span style="font-size:11px;padding:4px 10px;background:#e3f2fd;color:#1565c0;border-radius:20px;font-weight:600;">🚚 จัดส่ง</span>
+                  <span style="font-size:11px;padding:4px 10px;background:#fff8e1;color:#f57f17;border-radius:20px;font-weight:600;">📱 ออนไลน์</span>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- end db-bot-row -->
+        </div><!-- end inner-page -->
+        </div><!-- end flex wrapper -->
+      </div>
+
+
+      <!-- ===== PAGE: คลังสินค้า ===== -->
+      <div class="page fullscreen" id="page-inventory" style="display:none">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="mini-topbar">
+          <div class="mini-topbar-logo"><div class="dot"></div>ร้านเนื้อวัวพรีเมียม (POS)</div>
+          <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+        </div>
+        <div class="inner-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">📦 คลังสินค้า</div>
+              <div class="page-subtitle">จัดการสต็อกเนื้อวัวพรีเมียม</div>
+            </div>
+            <button class="btn-primary">+ เพิ่มสินค้าใหม่</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>สินค้า</th>
+                  <th>หมวดหมู่</th>
+                  <th>คงเหลือ (กก.)</th>
+                  <th>ราคาทุน/กก.</th>
+                  <th>ราคาขาย/กก.</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="td-product"><img src="https://media.discordapp.net/attachments/919578319106760715/1480622099990319235/b89bf17afd955ad2.png?ex=69b64709&is=69b4f589&hm=5a97f7c34859fb0e7755f1e3899326b3a5c3933e825b613d4c6f615ee278b39d&=&format=webp&quality=lossless&width=350&height=350" alt="">เนื้อสันใน (Tenderloin)</div></td>
+                  <td>พรีเมียม</td>
+                  <td><div class="stock-bar-wrap"><div class="stock-bar" style="width:75%;background:var(--green)"></div><span>45.0 / 60 กก.</span></div></td>
+                  <td>฿640</td><td>฿300</td>
+                  <td><span class="badge-status ok">ปกติ</span></td>
+                  <td><button class="btn-sm">เติมสต็อก</button></td>
+                </tr>
+                <tr>
+                  <td><div class="td-product"><img src="https://media.discordapp.net/attachments/919578319106760715/1480622112560386199/acd7ba10e891ed57.png?ex=69b6470c&is=69b4f58c&hm=fe3753d881962656a6f9a845fa9f93239375abc71fea22642697c858ed145006&=&format=webp&quality=lossless&width=350&height=350" alt="">เนื้อสันนอก (Striploin)</div></td>
+                  <td>พรีเมียม</td>
+                  <td><div class="stock-bar-wrap"><div class="stock-bar" style="width:17%;background:var(--orange)"></div><span>8.5 / 50 กก.</span></div></td>
+                  <td>฿190</td><td>฿250</td>
+                  <td><span class="badge-status warn">ใกล้หมด</span></td>
+                  <td><button class="btn-sm red">เติมสต็อก</button></td>
+                </tr>
+                <tr>
+                  <td><div class="td-product"><img src="https://media.discordapp.net/attachments/919578319106760715/1480622119376261232/d59cb1f07aa8171c.png?ex=69b6470d&is=69b4f58d&hm=9b17dc7e578535640309bb122979445a319044da784a6b855d09cdeb95c33766&=&format=webp&quality=lossless&width=350&height=350" alt="">เนื้อริบอาย (Ribeye)</div></td>
+                  <td>พรีเมียม</td>
+                  <td><div class="stock-bar-wrap"><div class="stock-bar" style="width:6%;background:var(--red)"></div><span>1.8 / 30 กก.</span></div></td>
+                  <td>฿420</td><td>฿540</td>
+                  <td><span class="badge-status danger">หมดเกือบแล้ว</span></td>
+                  <td><button class="btn-sm red">เติมสต็อก</button></td>
+                </tr>
+                <tr>
+                  <td><div class="td-product"><img src="https://www.primefoodservice.net/webpimg/L3N0b3JhZ2UvaW1nY2FjaGUvNjhjY2RkZTkyMmJjNl9taW5jZWQtbGFtYi1wcmltZS1mb29kLXNlcnZpY2VfXzU1MHhhdXRveGF1dG8uanBn" alt="">เนื้อวบัด (Ground Beef)</div></td>
+                  <td>อื่นๆ</td>
+                  <td><div class="stock-bar-wrap"><div class="stock-bar" style="width:25%;background:var(--orange)"></div><span>25.0 / 100 กก.</span></div></td>
+                  <td>฿65</td><td>฿120</td>
+                  <td><span class="badge-status warn">ใกล้หมด</span></td>
+                  <td><button class="btn-sm red">เติมสต็อก</button></td>
+                </tr>
+                <tr>
+                  <td><div class="td-product"><img src="https://centralfoodwholesale.co.th/wp-content/uploads/2024/09/GO-Talk-Blog-Photo_Shank-Beef.jpg" alt="">เอ็นเนื้อ (Beef Tendon)</div></td>
+                  <td>อื่นๆ</td>
+                  <td><div class="stock-bar-wrap"><div class="stock-bar" style="width:60%;background:var(--green)"></div><span>12.0 / 20 กก.</span></div></td>
+                  <td>฿95</td><td>฿130</td>
+                  <td><span class="badge-status ok">ปกติ</span></td>
+                  <td><button class="btn-sm">เติมสต็อก</button></td>
+                </tr>
+                <tr>
+                  <td><div class="td-product"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsumj-12xfBWbR3_W023W14X85S8PQhiF1b0cajCn0hPwpy-H7kTQ2XwHHisorrukxiVt9ECsMlw5y3yIW0f516P8ftfWiiZsd8_kUlSRzFs30fB__pE0t604h8goI7D6ikrAPj8qcZgECPv40kwAg4BlqrnGU8hBRIBboxdJhU7jNtjBGJI7BaMwohHiiuinF0iXyiUvM08EjqqUXU9B4pb4IufHwQEeoiIqtLUYoQPSOd5aMVoXqLkx8272b8n5TOMYf6CkIpwc3" alt="">ซี่โครงวัว (Beef Ribs)</div></td>
+                  <td>สแตนดาร์ด</td>
+                  <td><div class="stock-bar-wrap"><div class="stock-bar" style="width:88%;background:var(--green)"></div><span>35.0 / 40 กก.</span></div></td>
+                  <td>฿160</td><td>฿220</td>
+                  <td><span class="badge-status ok">ปกติ</span></td>
+                  <td><button class="btn-sm">เติมสต็อก</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div><!-- end inner-page -->
+        </div><!-- end flex wrapper -->
+      </div>
+
+
+      <!-- ===== PAGE: โปรโมชั่น ===== -->
+      <div class="page fullscreen" id="page-promotions" style="display:none">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="mini-topbar">
+          <div class="mini-topbar-logo"><div class="dot"></div>ร้านเนื้อวัวพรีเมียม (POS)</div>
+          <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+        </div>
+        <div class="inner-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">🎁 โปรโมชั่น</div>
+              <div class="page-subtitle">จัดการโปรโมชั่นและส่วนลด</div>
+            </div>
+            <button class="btn-primary">+ สร้างโปรโมชั่นใหม่</button>
+          </div>
+          <div class="promo-grid">
+            <div class="promo-card active-promo">
+              <div class="promo-badge">กำลังใช้งาน</div>
+              <div class="promo-icon">🏷️</div>
+              <div class="promo-name">ลด 10% เนื้อพรีเมียม</div>
+              <div class="promo-desc">สันใน, สันนอก, ริบอาย — ลด 10% ทุกชิ้น</div>
+              <div class="promo-date">04/03/2569 – 31/03/2569</div>
+              <div class="promo-actions">
+                <button class="btn-sm">แก้ไข</button>
+                <button class="btn-sm red">ปิดโปรโมชั่น</button>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div><!-- end inner-page -->
+        </div><!-- end flex wrapper -->
+      </div>
+
+
+      <!-- ===== PAGE: รายงาน ===== -->
+      <div class="page fullscreen" id="page-report" style="display:none">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="mini-topbar">
+          <div class="mini-topbar-logo"><div class="dot"></div>ร้านเนื้อวัวพรีเมียม (POS)</div>
+          <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+        </div>
+        <div class="inner-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">📋 รายงานยอดขาย</div>
+              <div class="page-subtitle">สรุปรายการขายและประวัติการทำรายการ</div>
+            </div>
+            <button class="btn-primary">📥 ส่งออก Excel</button>
+          </div>
+          <div class="report-filters">
+            <select class="filter-select"><option>3 สัปดาห์ (18 ก.พ.–10 มี.ค.)</option><option>สัปดาห์นี้</option><option>วันนี้</option></select>
+            <input type="date" class="filter-date" value="2025-02-18">
+            <input type="date" class="filter-date" value="2025-03-10">
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>เลขที่บิล</th><th>วันที่/เวลา</th><th>รายการ</th><th>ยอดรวม</th><th>ส่วนลด</th><th>สุทธิ</th><th>ช่องทาง</th><th>สถานะ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="inv-no">INV-20250310-021</td><td>10/03/2569 14:30</td><td>สันใน 1.5กก., ซี่โครง 0.8กก.</td><td>฿621</td><td>-฿45</td><td class="price-col">฿622</td><td>💵 เงินสด</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250310-020</td><td>10/03/2569 11:20</td><td>ริบอาย 1.0กก.</td><td>฿540</td><td>-฿54</td><td class="price-col">฿486</td><td>📱 พร้อมเพย์</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250310-019</td><td>10/03/2569 09:15</td><td>เนื้อวบัด 2.0กก., เส้นเอ็น 1.0กก.</td><td>฿370</td><td>฿0</td><td class="price-col">฿370</td><td>🏦 โอนเงิน</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250309-018</td><td>09/03/2569 15:40</td><td>สันนอก 2.0กก.</td><td>฿500</td><td>-฿50</td><td class="price-col">฿450</td><td>💵 เงินสด</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250309-017</td><td>09/03/2569 11:30</td><td>เสือร้องไห้ 1.5กก.</td><td>฿525</td><td>฿0</td><td class="price-col">฿525</td><td>💵 เงินสด</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250308-016</td><td>08/03/2569 16:50</td><td>น่องโค 3.0กก., เนื้อวบัด 1.0กก.</td><td>฿600</td><td>฿0</td><td class="price-col">฿600</td><td>📱 พร้อมเพย์</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250308-015</td><td>08/03/2569 13:20</td><td>สันใน 2.0กก.</td><td>฿960</td><td>-฿96</td><td class="price-col">฿864</td><td>🏦 โอนเงิน</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250307-014</td><td>07/03/2569 10:30</td><td>ซี่โครงวัว 2.5กก.</td><td>฿550</td><td>฿0</td><td class="price-col">฿550</td><td>💵 เงินสด</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250306-013</td><td>06/03/2569 15:40</td><td>ริบอาย 1.5กก., สันนอก 1.0กก.</td><td>฿1,010</td><td>-฿101</td><td class="price-col">฿909</td><td>💵 เงินสด</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250305-012</td><td>05/03/2569 10:15</td><td>เอ็นเนื้อ 1.0กก., เนื้อวบัด 2.0กก.</td><td>฿370</td><td>฿0</td><td class="price-col">฿370</td><td>🏦 โอนเงิน</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250304-011</td><td>04/03/2569 17:00</td><td>สันใน 1.0กก.</td><td>฿480</td><td>-฿48</td><td class="price-col">฿432</td><td>📱 พร้อมเพย์</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250303-010</td><td>03/03/2569 13:25</td><td>น่องโค 2.0กก., ซี่โครงวัว 1.5กก.</td><td>฿650</td><td>฿0</td><td class="price-col">฿650</td><td>💵 เงินสด</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250302-009</td><td>02/03/2569 14:10</td><td>เสือร้องไห้ 2.0กก., สันนอก 0.5กก.</td><td>฿825</td><td>-฿50</td><td class="price-col">฿775</td><td>💵 เงินสด</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250301-008</td><td>01/03/2569 09:50</td><td>ริบอาย 2.0กก.</td><td>฿1,080</td><td>-฿108</td><td class="price-col">฿972</td><td>🏦 โอนเงิน</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250228-007</td><td>28/02/2569 16:30</td><td>สันนอก 3.0กก.</td><td>฿750</td><td>-฿75</td><td class="price-col">฿675</td><td>📱 พร้อมเพย์</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250225-006</td><td>25/02/2569 15:00</td><td>เนื้อวบัด 3.0กก., เอ็นเนื้อ 0.5กก.</td><td>฿425</td><td>฿0</td><td class="price-col">฿425</td><td>💵 เงินสด</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+                <tr><td class="inv-no">INV-20250218-001</td><td>18/02/2569 10:00</td><td>สันใน 2.5กก., น่องโค 1.0กก.</td><td>฿1,360</td><td>-฿120</td><td class="price-col">฿8,640</td><td>🏦 โอนเงิน</td><td><span class="badge-status ok">สำเร็จ</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="report-summary">
+            <div class="rs-item"><span>รวมทั้งหมด</span><strong>17 รายการ</strong></div>
+            <div class="rs-item"><span>ยอดรวม</span><strong>฿11,216</strong></div>
+            <div class="rs-item"><span>ส่วนลดรวม</span><strong style="color:var(--green)">-฿747</strong></div>
+            <div class="rs-item"><span>ยอดสุทธิ</span><strong style="color:var(--red);font-size:18px;">฿10,469</strong></div>
+          </div>
+        </div><!-- end inner-page -->
+        </div><!-- end flex wrapper -->
+      </div>
+
+
+      <!-- ===== PAGE: สมาชิก ===== -->
+      <div class="page fullscreen" id="page-members" style="display:none">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="mini-topbar">
+          <div class="mini-topbar-logo"><div class="dot"></div>ร้านเนื้อวัวพรีเมียม (POS)</div>
+          <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+        </div>
+        <div class="inner-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">👥 สมาชิก</div>
+              <div class="page-subtitle">จัดการข้อมูลลูกค้าและสมาชิก</div>
+            </div>
+            <button class="btn-primary">+ เพิ่มสมาชิกใหม่</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>ชื่อ-นามสกุล</th><th>เบอร์โทร</th><th>ยอดซื้อสะสม</th><th>ครั้งสุดท้าย</th><th>ระดับ</th><th>จัดการ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>สมชาย ใจดี</td><td>081-234-5678</td><td>฿8,640</td><td>10/03/2569</td><td><span class="badge-status ok">Gold</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>วิไล รักสวย</td><td>089-876-5432</td><td>฿5,120</td><td>09/03/2569</td><td><span class="badge-status warn">Silver</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>ประยุทธ์ มั่นคง</td><td>062-111-2233</td><td>฿2,240</td><td>07/03/2569</td><td><span class="badge-status" style="background:#f5f5f5;color:#616161;">Bronze</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>นารี สวัสดี</td><td>091-555-6677</td><td>฿960</td><td>18/02/2569</td><td><span class="badge-status" style="background:#f5f5f5;color:#616161;">Bronze</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>วิชัย ทองดี</td><td>086-999-1122</td><td>฿11,200</td><td>10/03/2569</td><td><span class="badge-status ok">Gold</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>สุภา พรสวรรค์</td><td>083-444-7788</td><td>฿4,320</td><td>08/03/2569</td><td><span class="badge-status warn">Silver</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>ธนา ศรีสุข</td><td>087-321-9900</td><td>฿2,880</td><td>05/03/2569</td><td><span class="badge-status warn">Silver</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>กมลา รุ่งเรือง</td><td>090-777-3344</td><td>฿1,760</td><td>07/03/2569</td><td><span class="badge-status" style="background:#f5f5f5;color:#616161;">Bronze</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>อนุชา พึ่งตน</td><td>085-222-6655</td><td>฿6,400</td><td>06/03/2569</td><td><span class="badge-status warn">Silver</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+                <tr><td>มาลี จันทร์งาม</td><td>092-888-0011</td><td>฿640</td><td>18/02/2569</td><td><span class="badge-status" style="background:#f5f5f5;color:#616161;">Bronze</span></td><td><button class="btn-sm">ดูประวัติ</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div><!-- end inner-page -->
+        </div><!-- end flex wrapper -->
+      </div>
+
+
+      <!-- ===== PAGE: ตั้งค่า ===== -->
+      <div class="page fullscreen" id="page-settings" style="display:none">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="mini-topbar">
+          <div class="mini-topbar-logo"><div class="dot"></div>ร้านเนื้อวัวพรีเมียม (POS)</div>
+          <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+        </div>
+        <div class="inner-page">
+          <div class="page-header">
+            <div class="page-title">⚙️ ตั้งค่าระบบ</div>
+            <div class="page-subtitle">กำหนดค่าร้านและระบบ POS</div>
+          </div>
+          <div class="settings-grid">
+            <div class="settings-section">
+              <div class="settings-section-title">ข้อมูลร้านค้า</div>
+              <div class="settings-field"><label>ชื่อร้าน</label><input type="text" value="ร้านเนื้อวัวพรีเมียม" class="settings-input"></div>
+              <div class="settings-field"><label>ที่อยู่สาขา</label><input type="text" value="สาขา อาซิ - กรุงเทพ" class="settings-input"></div>
+              <div class="settings-field"><label>เบอร์โทรศัพท์</label><input type="text" value="02-123-4567" class="settings-input"></div>
+              <div class="settings-field"><label>เลขประจำตัวผู้เสียภาษี</label><input type="text" value="0-1234-56789-01-2" class="settings-input"></div>
+              <div class="settings-field"><label>อีเมลติดต่อ</label><input type="text" value="info@premiumbeef.co.th" class="settings-input"></div>
+              <div class="settings-field"><label>เว็บไซต์ / ไลน์ OA</label><input type="text" value="@premiumbeef" class="settings-input"></div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-title">การตั้งค่าระบบ</div>
+              <div class="settings-field"><label>ภาษีมูลค่าเพิ่ม</label>
+                <select class="settings-input"><option>7% (รวมในราคา)</option><option>7% (บวกเพิ่ม)</option><option>ไม่มีภาษี</option></select>
+              </div>
+              <div class="settings-field"><label>เครื่องพิมพ์ใบเสร็จ</label>
+                <select class="settings-input"><option>Thermal Printer XP-80C</option><option>Printer 2 - Office</option></select>
+              </div>
+              <div class="settings-field"><label>ขนาดกระดาษ</label>
+                <select class="settings-input"><option>80mm (มาตรฐาน)</option><option>58mm</option></select>
+              </div>
+              <div class="settings-field toggle-field">
+                <label>พิมพ์โลโก้อัตโนมัติ</label>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="settings-field toggle-field">
+                <label>แสดง QR Code บนใบเสร็จ</label>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="settings-field toggle-field">
+                <label>พิมพ์ใบเสร็จอัตโนมัติหลังชำระเงิน</label>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-title">การตั้งค่าการขาย</div>
+              <div class="settings-field"><label>หน่วยน้ำหนักเริ่มต้น</label>
+                <select class="settings-input"><option>กิโลกรัม (กก.)</option><option>กรัม (ก.)</option><option>ชิ้น</option></select>
+              </div>
+              <div class="settings-field"><label>น้ำหนักขั้นต่ำต่อออเดอร์ (กก.)</label>
+                <input type="number" value="0.5" class="settings-input">
+              </div>
+              <div class="settings-field"><label>ส่วนลดสูงสุดที่พนักงานให้ได้ (%)</label>
+                <input type="number" value="10" class="settings-input">
+              </div>
+              <div class="settings-field toggle-field">
+                <label>อนุญาตให้ขายติดลบ (สต็อก 0)</label>
+                <div class="toggle" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="settings-field toggle-field">
+                <label>แจ้งเตือนสต็อกใกล้หมด</label>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="settings-field"><label>จำนวนสต็อกที่ต้องแจ้งเตือน (กก.)</label>
+                <input type="number" value="5" class="settings-input">
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-title">การจัดการบัญชีและพนักงาน</div>
+              <div class="settings-field"><label>รหัส PIN เปิดลิ้นชักเงินสด</label>
+                <input type="password" value="1234" class="settings-input">
+              </div>
+              <div class="settings-field"><label>เซสชั่นหมดอายุ (นาที)</label>
+                <select class="settings-input"><option>30 นาที</option><option>60 นาที</option><option>120 นาที</option><option>ไม่หมดอายุ</option></select>
+              </div>
+              <div class="settings-field toggle-field">
+                <label>ต้องการ PIN ทุกครั้งที่ลดราคา</label>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="settings-field toggle-field">
+                <label>บันทึก Log การทำรายการทุกขั้นตอน</label>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="settings-field toggle-field">
+                <label>แจ้งเตือนเมื่อมีการยกเลิกบิล</label>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:20px;">
+            <button class="btn-primary" onclick="showToast('บันทึกการตั้งค่าสำเร็จ ✓', 'success')">💾 บันทึกการตั้งค่า</button>
+          </div>
+        </div><!-- end inner-page -->
+        </div><!-- end flex wrapper -->
+      </div>
+
+
+      <!-- ===== PAGE: เงินเดือน ===== -->
+      <!-- ===== PAGE: CRM ===== -->
+      <div class="page fullscreen" id="page-crm" style="display:none">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="mini-topbar">
+          <div class="mini-topbar-logo"><div class="dot"></div>ร้านเนื้อวัวพรีเมียม (POS)</div>
+          <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+        </div>
+        <div class="inner-page">
+
+          <div class="page-header">
+            <div>
+              <div class="page-title">🤝 CRM ลูกค้าสัมพันธ์</div>
+              <div class="page-subtitle">ธ.ค. 2568 – มี.ค. 2569 (4 เดือนแรก) · สมาชิก 36 คน · ยอดรวม ฿85,480</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn-secondary" onclick="showToast('ส่งออก Excel สำเร็จ ✓','success')">📥 ส่งออก</button>
+            </div>
+          </div>
+
+          <!-- KPI 6 ช่อง -->
+          <div class="crm-kpi-grid">
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">ลูกค้าทั้งหมด</span><span class="pr-kpi-icon" style="background:#e3f2fd;">👥</span></div>
+              <div class="pr-kpi-value" style="color:#1565c0">36 คน</div>
+              <div class="pr-kpi-sub">ธ.ค. 68 – มี.ค. 69</div>
+            </div>
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">Active (ซื้อแล้ว)</span><span class="pr-kpi-icon" style="background:#e8f5e9;">🔥</span></div>
+              <div class="pr-kpi-value" style="color:var(--green)">28 คน</div>
+              <div class="pr-kpi-sub">77.8% ของสมาชิก</div>
+            </div>
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">At Risk (สมัครไม่ซื้อ)</span><span class="pr-kpi-icon" style="background:#fff8e1;">⚠️</span></div>
+              <div class="pr-kpi-value" style="color:#e65100">5 คน</div>
+              <div class="pr-kpi-sub">ส่ง SMS กระตุ้นแล้ว</div>
+            </div>
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">Churned (ไม่กลับมา)</span><span class="pr-kpi-icon" style="background:#fce4ec;">😞</span></div>
+              <div class="pr-kpi-value" style="color:var(--red)">3 คน</div>
+              <div class="pr-kpi-sub">ซื้อ 1 ครั้งไม่กลับมา</div>
+            </div>
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">LTV เฉลี่ย/คน</span><span class="pr-kpi-icon" style="background:#f3e5f5;">💎</span></div>
+              <div class="pr-kpi-value" style="color:#7b1fa2">฿3,053</div>
+              <div class="pr-kpi-sub">จากลูกค้า Active 28 คน</div>
+            </div>
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">แคมเปญ Active</span><span class="pr-kpi-icon" style="background:#e8f5e9;">📣</span></div>
+              <div class="pr-kpi-value" style="color:var(--green)">1</div>
+              <div class="pr-kpi-sub">Line OA · เปิดตัวร้าน</div>
+            </div>
+          </div>
+
+          <div class="crm-mid-row">
+            <!-- ตารางลูกค้า -->
+            <div class="crm-main-col">
+              <div class="crm-section-header">
+                <div class="crm-section-title">📋 รายชื่อลูกค้าสมาชิก (36 คน)</div>
+                <div style="display:flex;gap:8px;">
+                  <select class="filter-select" style="font-size:12px;padding:6px 10px;" id="crmFilter" onchange="renderCRMTable()">
+                    <option value="all">ทุกสถานะ</option>
+                    <option value="active">🔥 Active</option>
+                    <option value="atrisk">⚠️ At Risk</option>
+                    <option value="churned">😞 Churned</option>
+                  </select>
+                  <select class="filter-select" style="font-size:12px;padding:6px 10px;" id="crmSort" onchange="renderCRMTable()">
+                    <option value="recent">เรียงตามซื้อล่าสุด</option>
+                    <option value="total">เรียงตามยอดซื้อสูงสุด</option>
+                    <option value="count">เรียงตามจำนวนครั้ง</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ลูกค้า</th>
+                      <th>เนื้อที่ชอบ</th>
+                      <th>ยอดซื้อสะสม</th>
+                      <th>ซื้อล่าสุด</th>
+                      <th>ครั้ง</th>
+                      <th>ช่องทาง</th>
+                      <th>สถานะ</th>
+                      <th>จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="crmTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="crm-side-col">
+              <!-- แคมเปญ -->
+              <div class="crm-card">
+                <div class="crm-card-title">📣 แคมเปญที่ใช้งานอยู่</div>
+                <div class="crm-campaign-list">
+                  <div class="crm-campaign">
+                    <div class="crm-camp-left">
+                      <div class="crm-camp-icon" style="background:#e8f5e9;color:var(--green);">📱</div>
+                      <div>
+                        <div class="crm-camp-name">Line OA: เปิดตัวร้าน ลด 10%</div>
+                        <div class="crm-camp-meta">ส่ง 36 คน · เปิดอ่าน 72% · ตอบรับ 41%</div>
+                        <div class="crm-camp-meta" style="color:var(--green);font-weight:600;">ยอดขายจากแคมเปญ ฿34,800</div>
+                      </div>
+                    </div>
+                    <span class="badge-status ok" style="font-size:11px;">Active</span>
+                  </div>
+                </div>
+                <div style="margin-top:12px;padding:10px 12px;background:#e8f5e9;border-radius:8px;">
+                  <div style="font-size:11px;font-weight:700;color:#2e7d32;margin-bottom:4px;">📊 ผลลัพธ์แคมเปญ</div>
+                  <div style="font-size:11px;color:#2e7d32;">• ลูกค้าใหม่จากแคมเปญ: 12 คน</div>
+                  <div style="font-size:11px;color:#2e7d32;">• ลูกค้าเก่ากลับมา: 8 คน</div>
+                  <div style="font-size:11px;color:#2e7d32;">• ROI โดยประมาณ: 3.2x</div>
+                </div>
+              </div>
+
+              <!-- กิจกรรมล่าสุด -->
+              <div class="crm-card" style="margin-top:14px;">
+                <div class="crm-card-title">🕐 กิจกรรมล่าสุด</div>
+                <div class="crm-activity-list">
+                  <div class="crm-activity"><span class="crm-act-dot" style="background:var(--green)"></span><div><div class="crm-act-text">นพดล (โรงแรม) สั่งสันใน 10กก. ฿4,800</div><div class="crm-act-time">24/03 09:00</div></div></div>
+                  <div class="crm-activity"><span class="crm-act-dot" style="background:var(--green)"></span><div><div class="crm-act-text">กิตติ (ผู้ค้าส่ง) สั่งน่องโค 20กก. ฿3,200</div><div class="crm-act-time">24/03 07:30</div></div></div>
+                  <div class="crm-activity"><span class="crm-act-dot" style="background:var(--green)"></span><div><div class="crm-act-text">วิชัย (ร้านปิ้งย่าง) สั่งริบอาย 4กก. ฿2,600</div><div class="crm-act-time">22/03 11:20</div></div></div>
+                  <div class="crm-activity"><span class="crm-act-dot" style="background:#1565c0"></span><div><div class="crm-act-text">ส่ง Line OA โปร Gold ถึง 9 คน</div><div class="crm-act-time">18/03 08:00</div></div></div>
+                  <div class="crm-activity"><span class="crm-act-dot" style="background:var(--green)"></span><div><div class="crm-act-text">มณี (ซูเปอร์มาร์เก็ต) สั่งสันนอก 25กก. ฿8,000</div><div class="crm-act-time">17/03 08:30</div></div></div>
+                  <div class="crm-activity"><span class="crm-act-dot" style="background:#e65100"></span><div><div class="crm-act-text">ส่ง SMS กระตุ้น At Risk 5 คน</div><div class="crm-act-time">15/03 10:00</div></div></div>
+                  <div class="crm-activity"><span class="crm-act-dot" style="background:var(--green)"></span><div><div class="crm-act-text">สมัครสมาชิกใหม่ 4 คน (สัปดาห์ที่ 3)</div><div class="crm-act-time">18/03 09:00</div></div></div>
+                </div>
+              </div>
+
+              <!-- RFM -->
+              <div class="crm-card" style="margin-top:14px;">
+                <div class="crm-card-title">📊 สัดส่วนลูกค้า (RFM)</div>
+                <div class="crm-rfm-list">
+                  <div class="crm-rfm-row">
+                    <span class="crm-rfm-label">🔥 Active</span>
+                    <div class="crm-rfm-bar-bg"><div class="crm-rfm-bar" style="width:78%;background:var(--green)"></div></div>
+                    <span class="crm-rfm-val">28 คน</span>
+                  </div>
+                  <div class="crm-rfm-row">
+                    <span class="crm-rfm-label">⚠️ At Risk</span>
+                    <div class="crm-rfm-bar-bg"><div class="crm-rfm-bar" style="width:14%;background:#e65100"></div></div>
+                    <span class="crm-rfm-val">5 คน</span>
+                  </div>
+                  <div class="crm-rfm-row">
+                    <span class="crm-rfm-label">😞 Churned</span>
+                    <div class="crm-rfm-bar-bg"><div class="crm-rfm-bar" style="width:8%;background:var(--red)"></div></div>
+                    <span class="crm-rfm-val">3 คน</span>
+                  </div>
+                  <div class="crm-rfm-row">
+                    <span class="crm-rfm-label">😴 Sleeping</span>
+                    <div class="crm-rfm-bar-bg"><div class="crm-rfm-bar" style="width:0%;background:#bdbdbd"></div></div>
+                    <span class="crm-rfm-val">0 คน</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- end inner-page -->
+        </div><!-- end flex wrapper -->
+      </div>
+
+      <div class="page fullscreen" id="page-payroll" style="display:none">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="mini-topbar">
+          <div class="mini-topbar-logo"><div class="dot"></div>ร้านเนื้อวัวพรีเมียม (POS)</div>
+          <button class="btn-logout" onclick="alert('ออกจากระบบ')">🚪 ออกจากระบบ</button>
+        </div>
+        <div class="inner-page">
+
+          <!-- HEADER -->
+          <div class="page-header">
+            <div>
+              <div class="page-title">💰 จัดการเงินเดือน</div>
+              <div class="page-subtitle">รอบเดือนมีนาคม 2569 · เงินเดือน 15 พนักงาน</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn-secondary" onclick="showToast('ดาวน์โหลดรายงานสำเร็จ ✓','success')">📥 ส่งออก Excel</button>
+              <button class="btn-primary" onclick="openPayrollModal()">💳 จ่ายเงินเดือนรอบนี้</button>
+            </div>
+          </div>
+
+          <!-- KPI CARDS -->
+          <div class="pr-kpi-grid">
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">เงินเดือนรวมเดือนนี้</span><span class="pr-kpi-icon" style="background:#fce4ec;">💸</span></div>
+              <div class="pr-kpi-value" style="color:var(--red)">฿180,500</div>
+              <div class="pr-kpi-sub">15 คน · 21 วัน (pro-rata)</div>
+            </div>
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">จ่ายแล้ว</span><span class="pr-kpi-icon" style="background:#e8f5e9;">✅</span></div>
+              <div class="pr-kpi-value" style="color:var(--green)">฿141,550</div>
+              <div class="pr-kpi-sub">11 คน · โอนแล้ว</div>
+            </div>
+            <div class="pr-kpi-card">
+              <div class="pr-kpi-top"><span class="pr-kpi-label">รอดำเนินการ</span><span class="pr-kpi-icon" style="background:#fff8e1;">⏳</span></div>
+              <div class="pr-kpi-value" style="color:#e65100">฿38,950</div>
+              <div class="pr-kpi-sub">4 คน · รอดำเนินการ</div>
+            </div>
+
+          </div>
+
+          <!-- MONTH SELECTOR + STATUS -->
+          <div class="pr-toolbar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <select class="filter-select" onchange="showToast('เปลี่ยนรอบเดือนแล้ว','')">
+                <option>มีนาคม 2569</option>
+                <option>กุมภาพันธ์ 2569</option>
+                <option>มกราคม 2569</option>
+                <option>ธันวาคม 2568</option>
+              </select>
+              <select class="filter-select">
+                <option>ทุกฝ่าย</option>
+                <option>ผู้จัดการ</option>
+                <option>จัดซื้อและคุณภาพ</option>
+                <option>ตัดแต่งสินค้า</option>
+                <option>ขายหน้าร้าน</option>
+                <option>ขนส่ง</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-500);">
+              <span>สถานะรอบนี้:</span>
+              <span class="badge-status warn" style="font-size:12px;padding:4px 12px;">กำลังดำเนินการ</span>
+            </div>
+          </div>
+
+          <!-- EMPLOYEE TABLE -->
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>พนักงาน</th>
+                  <th>ฝ่าย</th>
+                  <th>เงินเดือนฐาน</th>
+                  <th>โบนัส/เบี้ยเลี้ยง</th>
+                  <th>หัก ประกันสังคม</th>
+                  <th>หัก ภาษี ณ ที่จ่าย</th>
+                  <th>รับสุทธิ</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#fce4ec;color:var(--red)">ส</div><div><div class="pr-name">สมศักดิ์ บุญมา</div><div class="pr-pos">ผู้จัดการบริษัท</div></div></div></td>
+                  <td>ผู้จัดการ</td>
+                  <td>฿45,000</td>
+                  <td>฿5,000</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿2,250</td>
+                  <td class="pr-net">฿47,000</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#e8f5e9;color:var(--green)">ว</div><div><div class="pr-name">วิรัตน์ ศรีสุข</div><div class="pr-pos">จัดซื้อและคุณภาพ</div></div></div></td>
+                  <td>จัดซื้อและคุณภาพ</td>
+                  <td>฿22,000</td>
+                  <td>฿0</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿21,250</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#e3f2fd;color:#1565c0">ป</div><div><div class="pr-name">ประภาส ทองดี</div><div class="pr-pos">จัดซื้อและคุณภาพ</div></div></div></td>
+                  <td>จัดซื้อและคุณภาพ</td>
+                  <td>฿20,000</td>
+                  <td>฿0</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿19,250</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#fff3e0;color:#e65100">ก</div><div><div class="pr-name">กมล รุ่งเรือง</div><div class="pr-pos">ตัดแต่งสินค้า</div></div></div></td>
+                  <td>ตัดแต่งสินค้า</td>
+                  <td>฿16,000</td>
+                  <td>฿500</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿15,750</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#f3e5f5;color:#7b1fa2">น</div><div><div class="pr-name">นภา จันทร์ฉาย</div><div class="pr-pos">ตัดแต่งสินค้า</div></div></div></td>
+                  <td>ตัดแต่งสินค้า</td>
+                  <td>฿15,500</td>
+                  <td>฿500</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿15,250</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#e8f5e9;color:var(--green)">ช</div><div><div class="pr-name">ชาญ วิชัยดิษฐ</div><div class="pr-pos">ตัดแต่งสินค้า</div></div></div></td>
+                  <td>ตัดแต่งสินค้า</td>
+                  <td>฿15,000</td>
+                  <td>฿500</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿14,750</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#fce4ec;color:var(--red)">ส</div><div><div class="pr-name">สุชาติ มีสุข</div><div class="pr-pos">ตัดแต่งสินค้า</div></div></div></td>
+                  <td>ตัดแต่งสินค้า</td>
+                  <td>฿15,000</td>
+                  <td>฿0</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿14,250</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#e3f2fd;color:#1565c0">อ</div><div><div class="pr-name">อนันต์ พรมมา</div><div class="pr-pos">ขายหน้าร้าน</div></div></div></td>
+                  <td>ขายหน้าร้าน</td>
+                  <td>฿14,000</td>
+                  <td>฿1,200</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿14,450</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#fff3e0;color:#e65100">ม</div><div><div class="pr-name">มาลี ดวงดี</div><div class="pr-pos">ขายหน้าร้าน</div></div></div></td>
+                  <td>ขายหน้าร้าน</td>
+                  <td>฿14,000</td>
+                  <td>฿800</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿14,050</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#f3e5f5;color:#7b1fa2">ร</div><div><div class="pr-name">รัตนา สุขสม</div><div class="pr-pos">ขายหน้าร้าน</div></div></div></td>
+                  <td>ขายหน้าร้าน</td>
+                  <td>฿13,500</td>
+                  <td>฿800</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿13,550</td>
+                  <td><span class="badge-status ok">จ่ายแล้ว</span></td>
+                  <td><button class="btn-sm" onclick="openSlipById(this)">🧾 สลิป</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#e8f5e9;color:var(--green)">ธ</div><div><div class="pr-name">ธวัช คำสอน</div><div class="pr-pos">ขายหน้าร้าน</div></div></div></td>
+                  <td>ขายหน้าร้าน</td>
+                  <td>฿13,500</td>
+                  <td>฿0</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿12,750</td>
+                  <td><span class="badge-status" style="background:#fff8e1;color:#f57f17;">รอจ่าย</span></td>
+                  <td><button class="btn-sm red" onclick="showToast('จ่ายเงินเดือนแล้ว ✓','success')">💳 จ่ายเงิน</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#fce4ec;color:var(--red)">ล</div><div><div class="pr-name">ลัดดา มณีรัตน์</div><div class="pr-pos">ขายหน้าร้าน</div></div></div></td>
+                  <td>ขายหน้าร้าน</td>
+                  <td>฿13,500</td>
+                  <td>฿0</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿12,750</td>
+                  <td><span class="badge-status" style="background:#fff8e1;color:#f57f17;">รอจ่าย</span></td>
+                  <td><button class="btn-sm red" onclick="showToast('จ่ายเงินเดือนแล้ว ✓','success')">💳 จ่ายเงิน</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#e3f2fd;color:#1565c0">ส</div><div><div class="pr-name">สุรพล แก้วมา</div><div class="pr-pos">ขนส่ง</div></div></div></td>
+                  <td>ขนส่ง</td>
+                  <td>฿14,500</td>
+                  <td>฿1,000</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿14,750</td>
+                  <td><span class="badge-status" style="background:#fff8e1;color:#f57f17;">รอจ่าย</span></td>
+                  <td><button class="btn-sm red" onclick="showToast('จ่ายเงินเดือนแล้ว ✓','success')">💳 จ่ายเงิน</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#fff3e0;color:#e65100">บ</div><div><div class="pr-name">บุญมา ใจงาม</div><div class="pr-pos">ขนส่ง</div></div></div></td>
+                  <td>ขนส่ง</td>
+                  <td>฿14,000</td>
+                  <td>฿1,000</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿14,250</td>
+                  <td><span class="badge-status" style="background:#fff8e1;color:#f57f17;">รอจ่าย</span></td>
+                  <td><button class="btn-sm red" onclick="showToast('จ่ายเงินเดือนแล้ว ✓','success')">💳 จ่ายเงิน</button></td>
+                </tr>
+                <tr>
+                  <td><div class="pr-emp"><div class="pr-avatar" style="background:#f3e5f5;color:#7b1fa2">ว</div><div><div class="pr-name">วันชัย พึ่งพา</div><div class="pr-pos">ขนส่ง</div></div></div></td>
+                  <td>ขนส่ง</td>
+                  <td>฿14,000</td>
+                  <td>฿500</td>
+                  <td class="pr-deduct">-฿750</td>
+                  <td class="pr-deduct">-฿0</td>
+                  <td class="pr-net">฿13,750</td>
+                  <td><span class="badge-status" style="background:#fce4ec;color:var(--red);">รอตรวจสอบ</span></td>
+                  <td><button class="btn-sm" onclick="showToast('บันทึกแล้ว','success')">✏️ แก้ไข</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- SUMMARY BAR -->
+          <div class="pr-summary">
+            <div class="pr-sum-item"><span>พนักงานทั้งหมด</span><strong>15 คน</strong></div>
+            <div class="pr-sum-item"><span>เงินเดือนฐานรวม (21 วัน)</span><strong>฿172,200</strong></div>
+            <div class="pr-sum-item"><span>โบนัส/เบี้ยเลี้ยงรวม</span><strong style="color:var(--green)">+฿11,800</strong></div>
+            <div class="pr-sum-item"><span>หักรวม (ประกัน+ภาษี)</span><strong style="color:var(--red)">-฿14,250</strong></div>
+            <div class="pr-sum-item"><span>จ่ายสุทธิรวม (21 วัน)</span><strong style="color:var(--red);font-size:17px;">฿180,500</strong></div>
+          </div>
+
+        </div><!-- end inner-page -->
+        </div><!-- end flex wrapper -->
+      </div>
+
+    </div><!-- end .content -->
+  </div><!-- end .main -->
+</div><!-- end .app -->
+
+
+
+
+<!-- ===== MODAL: CRM โปรไฟล์ลูกค้า ===== -->
+<div class="modal-overlay" id="crmProfileModal" onclick="if(event.target===this)closeCRMProfile()">
+  <div class="modal" style="width:780px;max-height:90vh;overflow-y:auto;">
+    <div class="modal-header">
+      <div class="title" id="crmProfileTitle">👤 โปรไฟล์ลูกค้า</div>
+      <button class="modal-close" onclick="closeCRMProfile()">✕</button>
+    </div>
+    <div id="crmProfileBody" style="padding:24px;"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ชำระเงิน ===== -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal" style="width:740px;">
+    <div class="modal-header">
+      <div class="title">🧾 สรุปรายการสั่งซื้อ</div>
+      <button class="modal-close" onclick="closeModal('payModal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- ซ้าย: รายการสั่งซื้อ -->
+      <div class="modal-left">
+        <div id="payOrderItems"></div>
+        <div class="sum-totals">
+          <div class="st-row"><span class="sl">ยอดรวมก่อนลด</span><span class="sv" id="pSubtotal">฿0.00</span></div>
+          <div class="st-row disc"><span class="sl">ส่วนลด 10%</span><span class="sv" id="pDiscount">-฿0.00</span></div>
+          <div class="st-row"><span class="sl">ภาษี 7%</span><span class="sv" id="pTax">฿0.00</span></div>
+          <div class="st-row final"><span class="sl">ยอดสุทธิ</span><span class="sv" id="pTotal">฿0.00</span></div>
+        </div>
+      </div>
+
+      <!-- ขวา: เลือกการชำระเงิน -->
+      <div class="modal-right">
+        <div style="font-size:14px;font-weight:700;margin-bottom:12px;">เลือกช่องทางการชำระเงิน</div>
+
+        <div class="pay-methods">
+          <div class="pay-method active" onclick="setPayMethod(this, 'cash')">
+            <span class="pm-icon">💵</span>เงินสด
+          </div>
+          <div class="pay-method" onclick="setPayMethod(this, 'transfer')">
+            <span class="pm-icon">🏦</span>โอนเงิน
+          </div>
+          <div class="pay-method" onclick="setPayMethod(this, 'qr')">
+            <span class="pm-icon">📱</span>พร้อมเพย์
+          </div>
+        </div>
+
+        <!-- เงินสด -->
+        <div id="cashSection">
+          <div class="pay-input-label">ยอดเงินที่รับมา (Cash Received)</div>
+          <input type="text" class="pay-input" id="cashInput" value="0" readonly>
+          <div class="numpad">
+            <button class="np-btn" onclick="numpad('1')">1</button>
+            <button class="np-btn" onclick="numpad('2')">2</button>
+            <button class="np-btn" onclick="numpad('3')">3</button>
+            <button class="np-btn" onclick="numpad('4')">4</button>
+            <button class="np-btn" onclick="numpad('5')">5</button>
+            <button class="np-btn" onclick="numpad('6')">6</button>
+            <button class="np-btn" onclick="numpad('7')">7</button>
+            <button class="np-btn" onclick="numpad('8')">8</button>
+            <button class="np-btn" onclick="numpad('9')">9</button>
+            <button class="np-btn del" onclick="numpad('C')">C</button>
+            <button class="np-btn" onclick="numpad('0')">0</button>
+            <button class="np-btn del" onclick="numpad('⌫')">⌫</button>
+          </div>
+          <div class="quick-amounts">
+            <button class="qa-btn" onclick="setQuick(700)">700</button>
+            <button class="qa-btn" onclick="setQuick(800)">800</button>
+            <button class="qa-btn" onclick="setQuick(1000)">1,000</button>
+            <button class="qa-btn" onclick="setExact()">พอดี</button>
+          </div>
+          <div class="change-display">
+            <span class="cl">เงินทอนที่ต้องจ่าย</span>
+            <span class="cv" id="changeDisplay">฿0.00</span>
+          </div>
+        </div>
+
+        <!-- โอนเงิน -->
+        <div id="transferSection" style="display:none;text-align:center;padding:20px 0;">
+          <div style="font-size:48px;">🏦</div>
+          <div style="font-size:14px;font-weight:600;margin-top:12px;">โอนเงินผ่านธนาคาร</div>
+          <div style="font-size:13px;color:var(--gray-500);margin-top:6px;">
+            ธนาคารกสิกรไทย: 123-4-56789-0<br>
+            ชื่อบัญชี: ร้านเนื้อวัวพรีเมียม
+          </div>
+        </div>
+
+        <!-- พร้อมเพย์ -->
+        <div id="qrSection" style="display:none;text-align:center;padding:20px 0;">
+          <div style="font-size:48px;">📱</div>
+          <div style="font-size:14px;font-weight:600;margin-top:12px;">สแกน QR พร้อมเพย์</div>
+          <div style="width:120px;height:120px;background:var(--gray-200);border-radius:10px;margin:12px auto;display:flex;align-items:center;justify-content:center;font-size:50px;">🔲</div>
+          <div style="font-size:12px;color:var(--gray-500);">พร้อมเพย์: 081-234-5678</div>
+        </div>
+
+        <button class="btn-confirm" onclick="confirmPayment()">🖨️ ยืนยันชำระเงินและพิมพ์ใบเสร็จ</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== MODAL: พิมพ์ใบเสร็จ ===== -->
+<div class="modal-overlay" id="printModal">
+  <div class="modal" style="width:680px;">
+    <div class="modal-header">
+      <div class="title">🖨️ ตัวอย่างก่อนพิมพ์</div>
+      <button class="modal-close" onclick="closeModal('printModal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- ซ้าย: ตั้งค่าการพิมพ์ -->
+      <div class="modal-left">
+        <div class="print-options">
+          <div class="print-label">เลือกเครื่องพิมพ์</div>
+          <select class="printer-select">
+            <option>Thermal Printer XP-80C (Default)</option>
+            <option>Printer 2 - Office</option>
+          </select>
+        </div>
+
+        <div class="qty-row">
+          <div class="print-label" style="margin:0;">จำนวนสำเนา</div>
+          <div class="qty-ctrl2">
+            <button class="qty-btn2" onclick="changeQty(-1)">−</button>
+            <span id="printQty" style="font-size:15px;font-weight:700;min-width:24px;text-align:center;">1</span>
+            <button class="qty-btn2" onclick="changeQty(1)">+</button>
+          </div>
+        </div>
+
+        <div class="print-label">ขนาดกระดาษ</div>
+        <div class="paper-size">
+          <button class="ps-btn active" onclick="setPaper(this)">80mm (มาตรฐาน)</button>
+          <button class="ps-btn" onclick="setPaper(this)">58mm</button>
+        </div>
+
+        <label class="check-row"><input type="checkbox" checked> พิมพ์โลโก้ร้าน</label>
+        <label class="check-row"><input type="checkbox" checked> แสดงคิวอาร์โค้ดชำระเงิน</label>
+
+        <button class="btn-print" onclick="doPrint()">🖨️ สั่งพิมพ์ใบเสร็จ</button>
+        <button class="btn-cancel" onclick="closeModal('printModal')">ยกเลิก</button>
+      </div>
+
+      <!-- ขวา: ตัวอย่างใบเสร็จ -->
+      <div class="modal-right" style="background:var(--gray-50);border-left:1px solid var(--gray-200);">
+        <div style="font-size:12px;color:var(--gray-500);margin-bottom:12px;font-weight:600;">ตัวอย่างใบเสร็จ</div>
+        <div class="receipt" id="receiptPreview"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ===== MODAL: โปรไฟล์ลูกค้า CRM ===== -->
+<div class="modal-overlay" id="crmModal" style="display:none;">
+  <div class="modal" style="width:820px;max-width:95vw;">
+    <div class="modal-header">
+      <div class="title" id="crmModalTitle">👤 ประวัติลูกค้า</div>
+      <button class="modal-close" onclick="document.getElementById('crmModal').style.display='none'">✕</button>
+    </div>
+    <div class="modal-body" style="flex-direction:column;padding:0;">
+      <div style="display:flex;gap:24px;padding:24px;border-bottom:1px solid var(--gray-100);">
+        <div id="crmModalAvatar" style="width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;flex-shrink:0;"></div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <div style="font-size:18px;font-weight:800;" id="crmModalName"></div>
+            <span id="crmModalTier"></span>
+            <span id="crmModalStatus"></span>
+          </div>
+          <div style="font-size:13px;color:var(--gray-500);" id="crmModalInfo"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-self:flex-start;">
+          <div style="text-align:center;background:var(--gray-50);border-radius:10px;padding:12px 16px;">
+            <div style="font-size:18px;font-weight:800;color:var(--red);" id="crmStatTotal"></div>
+            <div style="font-size:11px;color:var(--gray-500);">ยอดซื้อสะสม</div>
+          </div>
+          <div style="text-align:center;background:var(--gray-50);border-radius:10px;padding:12px 16px;">
+            <div style="font-size:18px;font-weight:800;color:#1565c0;" id="crmStatCount"></div>
+            <div style="font-size:11px;color:var(--gray-500);">จำนวนครั้ง</div>
+          </div>
+          <div style="text-align:center;background:var(--gray-50);border-radius:10px;padding:12px 16px;">
+            <div style="font-size:18px;font-weight:800;color:var(--green);" id="crmStatPoints"></div>
+            <div style="font-size:11px;color:var(--gray-500);">แต้มสะสม</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;">
+        <div style="flex:1;padding:20px 24px;border-right:1px solid var(--gray-100);">
+          <div style="font-size:13px;font-weight:700;margin-bottom:12px;">🧾 ประวัติการซื้อ</div>
+          <div id="crmOrderHistory" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+        </div>
+        <div style="width:220px;flex-shrink:0;padding:20px 20px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px;">📝 บันทึก</div>
+          <div id="crmNoteText" style="font-size:12px;color:var(--gray-600);line-height:1.7;background:var(--gray-50);border-radius:8px;padding:10px;min-height:60px;"></div>
+          <div style="margin-top:12px;">
+            <div style="font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:6px;">สินค้าที่ชอบ</div>
+            <div id="crmFavProducts" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+          </div>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;" id="crmProfileActions">
+            <button class="btn-primary" style="font-size:12px;padding:8px;" onclick="showToast('ส่ง Line OA แล้ว ✓','success')">📱 ส่งข้อความ Line OA</button>
+            <button class="btn-secondary" style="font-size:12px;padding:8px;" onclick="showToast('ส่ง SMS แล้ว ✓','success')">💬 ส่ง SMS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: สลิปเงินเดือน ===== -->
+<div class="modal-overlay" id="slipModal" style="display:none;align-items:center;justify-content:center;">
+  <div class="modal" style="width:400px;">
+    <div class="modal-header">
+      <div class="title">🧾 สลิปเงินเดือน · มีนาคม 2569</div>
+      <button class="modal-close" onclick="document.getElementById('slipModal').style.display='none'">✕</button>
+    </div>
+    <div style="padding:24px;" id="slipContent"></div>
+    <div style="padding:0 24px 20px;display:flex;gap:8px;">
+      <button class="btn-primary" style="flex:1;justify-content:center;" onclick="showToast('พิมพ์สลิปสำเร็จ ✓','success');document.getElementById('slipModal').style.display='none'">🖨️ พิมพ์สลิป</button>
+      <button class="btn-secondary" onclick="document.getElementById('slipModal').style.display='none'">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
